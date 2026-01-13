@@ -788,7 +788,7 @@ asmsx monfichier.asm
 asmsx -s monfichier.asm
 
 # Mode verbeux (debug)
-asmsx -vv monfichier.asm
+asmsx -v monfichier.asm
 
 # Avec syntaxe Zilog
 asmsx -z monfichier.asm

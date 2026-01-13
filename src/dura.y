@@ -4563,7 +4563,7 @@ int main(int argc, char *argv[]) {
   #endif
 
   printf("-------------------------------------------------------------------------------\n");
-  printf(" asMSX v%s MSX cross-assembler. asMSX Team. [%s]\n", VERSION, DATE);
+  printf(" asMSX %s MSX cross-assembler. asMSX Team. [%s]\n", VERSION, DATE);
   printf("-------------------------------------------------------------------------------\n\n");
 
   // External vars init
@@ -4583,7 +4583,7 @@ int main(int argc, char *argv[]) {
       verbose = 0;
 
     // Very verbose
-    } else if (strcmp(argv[option], "-vv") == 0) {
+    } else if (strcmp(argv[option], "-v") == 0) {
       verbose = 2;
     } else if (strcmp(argv[option], "-r") == 0) {
       // Make all paths relative to the main asm file
@@ -4609,9 +4609,9 @@ int main(int argc, char *argv[]) {
   // If invalid option or not valid arguments, show help
   if (fileArg == 0) {
   #if YYDEBUG == 1
-    printf("Syntax: asMSX [-z|-s|-vv|-r|-d] [-o {output file/folder}] [file.asm]\n");
+    printf("Syntax: asMSX [-z|-s|-v|-r|-d] [-o {output file/folder}] [file.asm]\n");
   #else
-    printf("Syntax: asMSX [-z|-s|-vv|-r|-o {output file/folder}] [file.asm]\n");
+    printf("Syntax: asMSX [-z|-s|-v|-r|-o {output file/folder}] [file.asm]\n");
   #endif
 
     exit(2);

@@ -39,7 +39,7 @@
 - Finally the NOP bug has been fixed. This is the main reason we go to version 1.0 beta.
 - Multiline C-like comments now don't print "/" or "\*"
 - Changed strcpy to strncopy for safety and to safe_strcat. This prevents overflows in arrays.
-- Debug msgs are redirected to to stderr (--vv)
+- Debug msgs are redirected to to stderr (-v)
 - Clarified the warning message of bit overflow on values
 
 Special thanks to @jamque for effort producing and testing NOP crashing code!

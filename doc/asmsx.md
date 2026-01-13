@@ -117,7 +117,7 @@ asMSX accepts the following parameters:
 - `-z` enable standard Z80 Zilog syntax without having .zilog directive in the
 code.
 - `-s` silent mode - suppress messages.
-- `-vv` verbose mode - print more troubleshooting messages.
+- `-v` verbose mode - print more troubleshooting messages.
 - `-r` relative path to asm file - Set the root path of the project working
 directory to where the assembly file is found.
 - -o {path or file} output to - If the path along the file is a filename
