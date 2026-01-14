@@ -1,4 +1,4 @@
-# version 1.1.0: [13/01/2026]
+# version 1.1.1: [13/01/2026]
 
 - Added cassette and wav output generation (.CASSETTE / .FILENAME) with MSX tape header handling.
 - New CLI options: -r to assemble relative to the source path, -o to force output name/path and override .FILENAME.

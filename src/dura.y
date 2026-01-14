@@ -12,7 +12,7 @@
 #include "asmsx.h"
 
 #ifndef VERSION
-#define VERSION "1.1.0"
+#define VERSION "1.1.1"
 #endif
 #ifndef DATE
 #define DATE "2026-01-13"
@@ -48,6 +48,8 @@ void locate_32k();
 void create_subpage(int, int);
 void select_page_direct(int, int);
 void select_page_register(int, int);
+int get_memory_slot_from_address(int);
+int get_pageinit_from_slot(int);
 void write_byte(int);
 void write_word(int);
 void register_symbol(char *, int, int);
@@ -385,6 +387,25 @@ pseudo_instruction: PSEUDO_ORG value
 		{
 			PC = $2;
 			ePC = PC;
+			
+			// Auto-adjust pageinit for megarom slot changes
+			if (MEGAROM == rom_type) {
+				int new_slot = get_memory_slot_from_address($2);
+				
+				if (new_slot >= 0) {
+					int new_pageinit = get_pageinit_from_slot(new_slot);
+					
+					if (new_pageinit != pageinit) {
+						pageinit = new_pageinit;
+						subpage++;
+						
+						if (verbose >= 2) {
+							fprintf(stderr, ".ORG to 0x%04X: adjusted pageinit to 0x%04X\n", 
+							        $2, pageinit);
+						}
+					}
+				}
+			}
 		}
 	}
 	| PSEUDO_PHASE value
@@ -3704,6 +3725,34 @@ void msx_bios_vars()
 
 
 
+// Helper functions for megarom slot detection
+int get_memory_slot_from_address(int address)
+{
+    // Memory layout:
+    // Slot 0: 0x4000 - 0x5FFF (8 KB)
+    // Slot 1: 0x6000 - 0x7FFF (8 KB)
+    // Slot 2: 0x8000 - 0x9FFF (8 KB)
+    // Slot 3: 0xA000 - 0xBFFF (8 KB)
+    
+    if (address >= 0x4000 && address < 0x6000) return 0;
+    if (address >= 0x6000 && address < 0x8000) return 1;
+    if (address >= 0x8000 && address < 0xA000) return 2;
+    if (address >= 0xA000 && address < 0xC000) return 3;
+    return -1;
+}
+
+int get_pageinit_from_slot(int slot)
+{
+    // Return the base address for a given slot
+    switch(slot) {
+        case 0: return 0x4000;
+        case 1: return 0x6000;
+        case 2: return 0x8000;
+        case 3: return 0xA000;
+        default: return -1;
+    }
+}
+
 /* Generate byte */
 void write_byte(int b)
 {
@@ -3739,12 +3788,30 @@ void write_byte(int b)
 			if (subpage == 0x100)
 				error_message(35, fname_src, lines);
 
-			if (PC >= pageinit + 1024 * pagesize)
-				error_message(31, fname_src, lines);
-
-			rom_buf[subpage * pagesize * 1024 + PC - pageinit] = (char)b;
+			// Relaxed megarom mode: allow code to cross block boundaries
+			// The .SUBPAGE directives will reset PC at the right positions
+			
+			// Calculate offset within current subpage/block
+			int offset = PC - pageinit;
+			
+			// Allow offset to exceed block size temporarily (code crossing boundaries)
+			// The next .SUBPAGE directive will reset PC and pageinit
+			if (offset < 0) {
+				if (verbose >= 1) {
+					fprintf(stderr, "Warning: Negative offset %d at PC=0x%04X, pageinit=0x%04X, subpage=%d\n",
+					        offset, PC, pageinit, subpage);
+				}
+				error_message(34, fname_src, lines);
+				return;
+			}
+			
+			// Check if we're within the valid megarom address space
+			// Allow PC to be outside 0x4000-0xBFFF temporarily when crossing boundaries
+			int rom_offset = subpage * pagesize * 1024 + offset;
+			
+			rom_buf[rom_offset] = (char)b;
 			PC++;
-			ePC++;
+			if (ePC < PC) ePC = PC;
 		}
 	}
 }

@@ -10,7 +10,7 @@ MRC wiki has an entry for [asMSX](https://www.msx.org/wiki/asMSX).
 
 ## Project status
 
-- Current version: **1.1.0 (13/01/2026)** — see the [CHANGELOG](CHANGELOG.md).
+- Current version: **1.1.1 (13/01/2026)** — see the [CHANGELOG](CHANGELOG.md).
 - License: GPLv3, see [LICENSE.md](LICENSE.md).
 
 ## Requirements
