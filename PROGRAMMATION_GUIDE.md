@@ -24,7 +24,7 @@ Un fichier source asMSX suit cette structure générale :
 ; En-tête et directives de configuration
 .filename "MonProgramme"
 .bios                    ; Active les définitions BIOS MSX
-.page 2                  ; Commence à 8000h
+.page 1                  ; Commence à 4000h
 .rom                     ; Génère une ROM
 
 ; Point d'entrée
@@ -66,9 +66,9 @@ Chaque ligne peut contenir :
 
 #### ROM standard
 ```assembly
-.page 2                 ; Commence en page 2 (8000h)
-.rom                    ; Génère un fichier ROM
+.page 1                 ; Commence en page 1 (4000h)
 .start INIT            ; Point d'entrée du programme
+.rom                    ; Génère un fichier ROM
 ```
 
 #### MegaROM
@@ -86,9 +86,9 @@ Tailles de sous-pages selon le mapper :
 
 #### Programme BASIC chargeable
 ```assembly
-.basic
 .org 0C000h            ; Adresse de départ typique
 .start INIT            ; Point d'entrée
+.basic
 ```
 
 Charger avec : `BLOAD"FICHIER.BIN",R`
@@ -103,6 +103,7 @@ Charger avec : `BLOAD"FICHIER.BIN",R`
 
 ```assembly
 .org 8000h             ; Positionne à une adresse spécifique
+; est équivalent à
 .page 2                ; Page 2 = 8000h, Page 1 = 4000h, etc.
 ```
 
